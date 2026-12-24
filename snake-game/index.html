@@ -44,6 +44,7 @@
 </head>
 <body>
   <h1>Snake Game</h1>
+  <p>Score: <span id="score">0</span></p>
   <canvas id="gameCanvas" width="400" height="400"></canvas>
   <div class="buttons">
     <button id="playButton">Play</button>
@@ -58,13 +59,18 @@
     let direction = { x: 0, y: 0 };
     let food = { x: 100, y: 100 };
     let gameInterval;
+    let hasTurned = false; // one turn per tick, so the snake cannot reverse into itself
     let score = 0;
 
     function randomFoodPosition() {
-      return {
-        x: Math.floor(Math.random() * 20) * 20,
-        y: Math.floor(Math.random() * 20) * 20,
-      };
+      let position;
+      do {
+        position = {
+          x: Math.floor(Math.random() * 20) * 20,
+          y: Math.floor(Math.random() * 20) * 20,
+        };
+      } while (snake.some(segment => segment.x === position.x && segment.y === position.y));
+      return position;
     }
 
     function drawSnake() {
@@ -86,6 +92,7 @@
       // Eğer yılan yemeği yediyse, yemek yeniden konumlandırılır.
       if (head.x === food.x && head.y === food.y) {
         score++;
+        document.getElementById("score").textContent = score;
         food = randomFoodPosition();
       } else {
         snake.pop(); // Yılan uzamaz.
@@ -111,6 +118,7 @@
     }
 
     function gameLoop() {
+      hasTurned = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       drawFood();
@@ -119,7 +127,7 @@
 
       if (checkCollision()) {
         clearInterval(gameInterval);
-        alert(`Oyun Bitti! Skorunuz: ${score}`);
+        alert(`Game over! Score: ${score}`);
         document.getElementById("replayButton").disabled = false;
       }
     }
@@ -129,12 +137,18 @@
       direction = { x: 0, y: 0 };
       food = randomFoodPosition();
       score = 0;
+      hasTurned = false;
+      document.getElementById("score").textContent = score;
       clearInterval(gameInterval);
       gameInterval = setInterval(gameLoop, 150);
       document.getElementById("replayButton").disabled = true;
     }
 
     window.addEventListener("keydown", (e) => {
+      if (!e.key.startsWith("Arrow")) return;
+      e.preventDefault();
+      if (hasTurned) return;
+      const previous = direction;
       switch (e.key) {
         case "ArrowUp":
           if (direction.y === 0) direction = { x: 0, y: -20 };
@@ -149,6 +163,7 @@
           if (direction.x === 0) direction = { x: 20, y: 0 };
           break;
       }
+      hasTurned = direction !== previous;
     });
 
     document.getElementById("playButton").addEventListener("click", startGame);

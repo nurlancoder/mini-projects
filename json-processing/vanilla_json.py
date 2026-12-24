@@ -1,5 +1,8 @@
 import json
 import os
+from pathlib import Path
+
+KLASOR = Path(__file__).resolve().parent
 
 def json_dosyasini_kontrol_et(dosya_yolu):
     if not os.path.exists(dosya_yolu):
@@ -19,7 +22,7 @@ def json_dosyasini_kontrol_et(dosya_yolu):
     return None
 
 # JSON dosyası yolu
-dosya_yolu = r'C:\Users\User\Desktop\Veri json\veri.json'
+dosya_yolu = KLASOR / 'veri.json'
 
 print("Kod başlıyor...")
 
@@ -49,7 +52,7 @@ print(yas_30_ustu)
 
 # Güncellenen veriyi yeni bir dosyaya kaydetme
 try:
-    with open('veri_guncel.json', 'w', encoding='utf-8') as dosya:
+    with open(KLASOR / 'veri_guncel.json', 'w', encoding='utf-8') as dosya:
         json.dump(veri, dosya, ensure_ascii=False, indent=4)
     print("\nGüncellenmiş veri 'veri_guncel.json' dosyasına başarıyla kaydedildi.")
 except Exception as e:

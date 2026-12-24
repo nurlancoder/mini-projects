@@ -11,14 +11,14 @@ film_veritabani = [
     {"ad": "The Matrix", "turler": ["aksiyon", "gerilim", "fantastik"]},
     {"ad": "The Avengers", "turler": ["aksiyon", "süper kahraman", "macera"]},
     {"ad": "Forrest Gump", "turler": ["komedi", "romantik", "tarih"]},
-    {"ad": "The Terminator", "turler": ["aksiyon", "gerilim", "sci-fi"]},
+    {"ad": "The Terminator", "turler": ["aksiyon", "gerilim", "bilim kurgu"]},
     {"ad": "Jurassic Park", "turler": ["aksiyon", "macera", "bilim kurgu"]},
     {"ad": "Inception", "turler": ["gerilim", "aksiyon", "psikolojik"]},
     {"ad": "Back to the Future", "turler": ["macera", "komedi", "bilim kurgu"]},
     {"ad": "Jaws", "turler": ["gerilim", "korku", "macera"]},
     {"ad": "The Lord of the Rings: The Fellowship of the Ring", "turler": ["fantastik", "macera", "aksiyon"]},
     {"ad": "Deadpool", "turler": ["aksiyon", "komedi", "süper kahraman"]},
-    {"ad": "The Prestige", "turler": ["gerilim", "mystery", "psikolojik"]},
+    {"ad": "The Prestige", "turler": ["gerilim", "gizem", "psikolojik"]},
     {"ad": "Mad Max: Fury Road", "turler": ["aksiyon", "macera", "gerilim"]},
     {"ad": "The Incredibles", "turler": ["animasyon", "aksiyon", "aile"]},
     {"ad": "Shrek", "turler": ["animasyon", "komedi", "aile"]},
@@ -33,13 +33,13 @@ film_veritabani = [
     {"ad": "The Conjuring", "turler": ["gerilim", "korku"]},
     {"ad": "It", "turler": ["korku", "gerilim"]},
     {"ad": "Toy Story 3", "turler": ["animasyon", "aile", "komedi"]},
-    {"ad": "The Fault in Our Stars", "turler": ["romantik", "drama"]},
-    {"ad": "La La Land", "turler": ["romantik", "müzikal", "drama"]},
-    {"ad": "The Godfather: Part II", "turler": ["suç", "gerilim", "drama"]},
+    {"ad": "The Fault in Our Stars", "turler": ["romantik", "dram"]},
+    {"ad": "La La Land", "turler": ["romantik", "müzikal", "dram"]},
+    {"ad": "The Godfather: Part II", "turler": ["suç", "gerilim", "dram"]},
     {"ad": "Fight Club", "turler": ["gerilim", "psikolojik", "aksiyon"]},
     {"ad": "The Shining", "turler": ["korku", "gerilim"]},
     {"ad": "A Quiet Place", "turler": ["gerilim", "korku"]},
-    {"ad": "Whiplash", "turler": ["drama", "müzikal"]},
+    {"ad": "Whiplash", "turler": ["dram", "müzikal"]},
     {"ad": "Blade Runner 2049", "turler": ["aksiyon", "bilim kurgu", "gerilim"]},
     {"ad": "The Big Lebowski", "turler": ["komedi", "suç", "dram"]},
     {"ad": "The Departed", "turler": ["suç", "gerilim", "aksiyon"]},
@@ -52,9 +52,9 @@ film_veritabani = [
     {"ad": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe", "turler": ["fantastik", "macera", "aile"]},
     {"ad": "WALL-E", "turler": ["animasyon", "bilim kurgu", "romantik"]},
     {"ad": "How to Train Your Dragon", "turler": ["animasyon", "aile", "macera"]},
-    {"ad": "Django Unchained", "turler": ["western", "drama", "gerilim"]},
+    {"ad": "Django Unchained", "turler": ["western", "dram", "gerilim"]},
     {"ad": "The Green Mile", "turler": ["dram", "fantastik", "suç"]},
-    {"ad": "Interstellar", "turler": ["bilim kurgu", "drama", "macera"]},
+    {"ad": "Interstellar", "turler": ["bilim kurgu", "dram", "macera"]},
     {"ad": "The Wolf of Wall Street", "turler": ["komedi", "dram", "biyografi"]},
     {"ad": "12 Years a Slave", "turler": ["tarih", "dram", "biyografi"]},
     {"ad": "Life of Pi", "turler": ["macera", "dram", "fantastik"]},
@@ -69,8 +69,9 @@ film_veritabani = [
 
 
 kullanici_turu = input("Hangi türde film izlemek istersiniz? (Örnek: aksiyon, komedi, romantik, korku, animasyon): ").lower()
+aranan_turler = {tur.strip() for tur in kullanici_turu.split(",") if tur.strip()}
 
-onerilen_filmler = [film["ad"] for film in film_veritabani if any(tur in film["turler"] for tur in kullanici_turu.split(", "))]
+onerilen_filmler = [film["ad"] for film in film_veritabani if aranan_turler & set(film["turler"])]
 
 if onerilen_filmler:
     print(f"\n{len(onerilen_filmler)} adet öneri bulundu:")

@@ -1,39 +1,5 @@
-Snake Game
+# Snake Game
 
-Bu proje, HTML, CSS ve JavaScript kullanılarak geliştirilmiş klasik bir Snake (Yılan) oyunudur. Tarayıcı tabanlı bir oyun olup klavye ile oynanabilir.
+The classic snake game on an HTML canvas. Steer with the arrow keys, eat the red food to grow, and avoid the walls and your own body.
 
-🎮 Oynanış
-
-Yılanı yönlendirmek için klavyedeki ok tuşlarını kullanın.
-
-Yılan, yemleri yedikçe büyür ve skor artar.
-
-Duvara veya kendine çarparsan oyun sona erer.
-
-📌 Kullanılan Teknolojiler
-
-HTML: Oyunun temel yapısını oluşturmak için kullanıldı.
-
-CSS: Oyunun görsel tasarımını geliştirmek için kullanıldı.
-
-JavaScript: Oyunun mantığını ve işleyişini sağlamak için kullanıldı.
-
-🚀 Nasıl Çalıştırılır?
-
-Projeyi bilgisayarınıza indirin veya klonlayın:
-
-git clone https://github.com/kullaniciadi/snake-game.git
-
-Proje klasörüne gidin:
-
-cd snake-game
-
-index.html dosyasını bir tarayıcıda açın.
-
-📷 Ekran Görüntüsü
-
-(Oyunun ekran görüntüsünü buraya ekleyebilirsiniz.)
-
-📜 Lisans
-
-Bu proje MIT lisansı ile lisanslanmıştır.
+Open `index.html` in a browser and press **Play**.

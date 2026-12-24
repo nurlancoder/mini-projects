@@ -89,7 +89,7 @@
         </label>
         <input type="range" id="length-input" min="4" max="30" value="12" oninput="updateLength(this.value)">
         <div class="options-wrapper">
-            <p>Advance Options</p>
+            <p>Advanced options</p>
             <div class="options">
                 <label><input type="checkbox" id="lowercase" checked> Lowercase (a-z)</label>
                 <label><input type="checkbox" id="uppercase" checked> Uppercase (A-Z)</label>
@@ -102,6 +102,15 @@
     <script>
         function updateLength(value) {
             document.getElementById('length-val').textContent = value;
+        }
+        // Unbiased random index from the browser's cryptographic generator
+        function secureRandomIndex(max) {
+            const limit = Math.floor(0x100000000 / max) * max;
+            const buffer = new Uint32Array(1);
+            do {
+                crypto.getRandomValues(buffer);
+            } while (buffer[0] >= limit);
+            return buffer[0] % max;
         }
         function generatePassword() {
             const length = document.getElementById('length-input').value;
@@ -120,13 +129,14 @@
             }
             let password = '';
             for (let i = 0; i < length; i++) {
-                const randomIndex = Math.floor(Math.random() * charset.length);
+                const randomIndex = secureRandomIndex(charset.length);
                 password += charset[randomIndex];
             }
             document.getElementById('password').value = password;
         }
         function copyPassword() {
             const passwordField = document.getElementById('password');
+            if (!passwordField.value) return;
             passwordField.select();
             document.execCommand('copy');
             alert('Password copied to clipboard!');

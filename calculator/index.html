@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="az">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>İnkişaf Etmiş Hesab Makinesi</title>
+  <title>Hesab Maşını</title>
   <style>
     * {
       margin: 0;
@@ -129,11 +129,11 @@
     <div class="menu" onclick="toggleMenu()">☰</div>
     <div class="history-container" id="historyContainer">
       <div class="history-header">
-        <h2>Geçmiş</h2>
-        <button onclick="toggleMenu()">Kapat</button>
+        <h2>Tarixçə</h2>
+        <button onclick="toggleMenu()">Bağla</button>
       </div>
       <div class="history-list" id="historyList">
-        Geçmiş yok
+        Əməliyyatlar tarixçəsi boşdur.
       </div>
     </div>
 
@@ -167,6 +167,7 @@
     let firstOperand = null;
     let operator = null;
     let waitingForSecondOperand = false;
+    let showsResult = false;
     let history = [];
 
     const display = document.getElementById('display');
@@ -178,13 +179,18 @@
     }
 
     function inputNumber(number) {
-      displayValue = waitingForSecondOperand ? number : displayValue === '0' ? number : displayValue + number;
+      const startsNew = waitingForSecondOperand || showsResult;
+      const current = startsNew ? '0' : displayValue;
       waitingForSecondOperand = false;
+      showsResult = false;
+      if (number === '.' && current.includes('.')) return;
+      displayValue = current === '0' && number !== '.' ? number : current + number;
       updateDisplay();
     }
 
     function inputOperation(nextOperator) {
       const inputValue = parseFloat(displayValue);
+      showsResult = false;
 
       if (operator && waitingForSecondOperand) {
         operator = nextOperator;
@@ -206,11 +212,13 @@
     }
 
     function calculate(first, operator, second) {
-      return operator === '+' ? first + second :
+      const result = operator === '+' ? first + second :
              operator === '-' ? first - second :
              operator === '*' ? first * second :
              operator === '/' ? first / second :
              operator === '%' ? first % second : second;
+      // Hide binary rounding noise such as 0.1 + 0.2 = 0.30000000000000004
+      return Number(result.toPrecision(12));
     }
 
     function calculateResult() {
@@ -221,6 +229,7 @@
         firstOperand = null;
         operator = null;
         waitingForSecondOperand = false;
+        showsResult = true;
         updateDisplay();
       }
     }
@@ -230,10 +239,12 @@
       firstOperand = null;
       operator = null;
       waitingForSecondOperand = false;
+      showsResult = false;
       updateDisplay();
     }
 
     function toggleSign() {
+      if (parseFloat(displayValue) === 0) return;
       displayValue = displayValue.startsWith('-') ? displayValue.slice(1) : '-' + displayValue;
       updateDisplay();
     }

@@ -1,13 +1,15 @@
 import tkinter as tk
+from tkinter import messagebox
 import os
 import time
 import winsound
 import requests
 import webbrowser
+from urllib.parse import quote_plus
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from datetime import datetime
+from datetime import datetime, timedelta
 import speech_recognition as sr
 import threading
 
@@ -69,12 +71,12 @@ def komut_analiz_et(komut):
     try:
         if "google'da ara" in komut:
             arama_terimi = komut.replace("google'da ara", "").strip()
-            webbrowser.open(f"https://www.google.com/search?q={arama_terimi}")
+            webbrowser.open(f"https://www.google.com/search?q={quote_plus(arama_terimi)}")
             durum_label.config(text=f"Google'da arama yapılıyor: {arama_terimi}")
 
         elif "youtube'da ara" in komut:
             arama_terimi = komut.replace("youtube'da ara", "").strip()
-            webbrowser.open(f"https://www.youtube.com/results?search_query={arama_terimi}")
+            webbrowser.open(f"https://www.youtube.com/results?search_query={quote_plus(arama_terimi)}")
             durum_label.config(text=f"YouTube'da arama yapılıyor: {arama_terimi}")
 
         elif "hava durumu nedir" in komut:
@@ -90,10 +92,12 @@ def komut_analiz_et(komut):
             threading.Thread(target=alarm_kur, args=(komut,), daemon=True).start()
 
         elif "bilgisayarı kapat" in komut:
-            os.system("shutdown /s /t 1")
+            if messagebox.askyesno("Onay", "Bilgisayar kapatılsın mı?"):
+                os.system("shutdown /s /t 1")
 
         elif "bilgisayarı yeniden başlat" in komut:
-            os.system("shutdown /r /t 1")
+            if messagebox.askyesno("Onay", "Bilgisayar yeniden başlatılsın mı?"):
+                os.system("shutdown /r /t 1")
 
         elif "masaüstünü göster" in komut:
             os.system("powershell -command \"(New-Object -ComObject shell.application).minimizeall()\"")
@@ -120,10 +124,10 @@ def komut_analiz_et(komut):
 
 # Hava Durumu Bilgisi
 def hava_durumu_goster():
-    api_key = "buraya_api_anahtarınızı_yazın"
+    api_key = os.environ.get("OPENWEATHER_API_KEY", "")
     city = "Istanbul"
     try:
-        url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
+        url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
         response = requests.get(url, timeout=10)
         data = response.json()
         if data["cod"] == 200:
@@ -147,9 +151,9 @@ def notepad_ac():
 # E-Posta Gönderme
 def eposta_gonder():
     try:
-        sender_email = "gonderici_email@example.com"  # Buraya gönderici e-posta adresinizi yazın
-        receiver_email = "alici_email@example.com"    # Buraya alıcı e-posta adresinizi yazın
-        password = "sifre"                            # Buraya gönderici e-posta şifrenizi yazın
+        sender_email = os.environ["ASSISTANT_EMAIL"]
+        receiver_email = os.environ["ASSISTANT_EMAIL_TO"]
+        password = os.environ["ASSISTANT_EMAIL_PASSWORD"]
 
         subject = "Sesli Asistan Mesajı"
         body = "Bu mesaj, sesli asistan tarafından gönderildi."
@@ -171,6 +175,8 @@ def eposta_gonder():
 
 # Çöp Kutusunu Boşaltma
 def cop_kutusunu_bosalt():
+    if not messagebox.askyesno("Onay", "Çöp kutusu kalıcı olarak boşaltılsın mı?"):
+        return
     try:
         os.system("rd /s /q %systemdrive%\\$Recycle.Bin")
         durum_label.config(text="Çöp kutusu boşaltıldı.")
@@ -183,7 +189,7 @@ def dosya_ac(dosya_adi):
         # Masaüstündeki dosya yolu (kullanıcıdan alınan dosya adı ile)
         dosya_yolu = os.path.expanduser(f"~/Desktop/{dosya_adi}")  # Bu kısmı sisteminize göre uyarlayın.
         if os.path.exists(dosya_yolu):
-            os.system(f"start {dosya_yolu}")
+            os.startfile(dosya_yolu)
             durum_label.config(text=f"{dosya_adi} açılıyor.")
         else:
             durum_label.config(text="Dosya bulunamadı.")
@@ -194,11 +200,12 @@ def dosya_ac(dosya_adi):
 def alarm_kur(komut):
     try:
         saat = komut.split("alarm kur ")[-1]
-        alarm_zamani = datetime.strptime(saat, "%H:%M")
         suan = datetime.now()
+        hedef = datetime.strptime(saat.strip(), "%H:%M")
+        alarm_zamani = suan.replace(hour=hedef.hour, minute=hedef.minute, second=0, microsecond=0)
+        if alarm_zamani <= suan:
+            alarm_zamani += timedelta(days=1)
         fark = alarm_zamani - suan
-        if fark.days < 0:
-            fark = alarm_zamani.replace(year=suan.year + 1) - suan
         time.sleep(fark.total_seconds())
         winsound.Beep(1000, 1000)  # Alarm sesi
         durum_label.config(text=f"Alarm! {saat} geldi.")

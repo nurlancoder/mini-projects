@@ -12,9 +12,10 @@ def convert_currency():
         return
 
     url = f"https://api.exchangerate-api.com/v4/latest/{from_currency}"
-    response = requests.get(url)
-
-    if response.status_code != 200:
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+    except requests.RequestException:
         messagebox.showerror("Hata", "API bağlantısı başarısız!")
         return
 
